@@ -61,6 +61,25 @@ def create_student():
 def list_students():
     students = Student.query.order_by(Student.id.desc()).all()  # 12. Fetch all rows from SQLite.
     return jsonify([s.to_dict() for s in students]), 200        # 13. Convert each row to JSON.
+  
+@app.route("/api/students/<int:student_id>", methods=["GET"])     # 14. URL parameter converted to int.
+def get_student(student_id):                                         # 15. Receives that number from the URL.
+    student = db.session.get(Student, student_id)                    # 16. Look up primary key in SQLite.
+    if not student:                                                  # 17. If None, no row matches that ID.
+        return jsonify({"error": "Student not found"}), 404          # 18. Return 404 Not Found JSON.
+    return jsonify(student.to_dict()), 200                           # 19. Return the single student.
+
+
+@app.route("/api/students/<int:student_id>", methods=["DELETE"])  # 20. Same URL, DELETE HTTP method.
+def delete_student(student_id):
+    student = db.session.get(Student, student_id)                    # 21. Check if the student exists first.
+    if not student:
+        return jsonify({"error": "Student not found"}), 404          # 22. Avoid crashing on missing ID.
+
+    db.session.delete(student)                                       # 23. Stage the row for deletion.
+    db.session.commit()                                              # 24. Permanently remove from SQLite.
+    return jsonify({"message": "Student deleted", "id": student_id}), 200  # 25. Confirm deletion.
+
 
 
 if __name__ == "__main__":
